@@ -1,24 +1,31 @@
-
+import axios from 'axios'
 import { HomePage } from './pages/HomePage'
-import { Routes,Route } from 'react-router'
+import { useState, useEffect } from 'react'  // ✅ keep this one
+import { Routes, Route } from 'react-router'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { Tracking } from './pages/Tracking'
-
 import './App.css'
+// ❌ delete this line --> import { useEffect } from 'react'
 
 function App() {
+    const [cart, setCart] = useState([]);
 
+    useEffect(() => {
+        axios.get('/api/cart-items')
+            .then((response) => {
+                setCart(response.data);
+            });
+    }, []);
 
-  return (
-    <Routes>
-      <Route index element={   <HomePage/>}/>
-       <Route path='/checkout' element={<CheckoutPage/>}/>
-       <Route path='/orders' element={<OrdersPage/>}/>
-         <Route path='/tracking' element={<Tracking/>}/>
-    </Routes>
-
-  )
+    return (
+        <Routes>
+            <Route index element={<HomePage cart={cart} setCart={setCart} />} />
+            <Route path='/checkout' element={<CheckoutPage cart={cart} />} />
+            <Route path='/orders' element={<OrdersPage />} />
+            <Route path='/tracking' element={<Tracking />} />
+        </Routes>
+    );
 }
 
-export default App
+export default App;
