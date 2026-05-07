@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "axios": "^1.8.4",
+    "date.js": "^0.3.3",
+    "dayjs": "^1.11.20",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router": "^7.1.5"
