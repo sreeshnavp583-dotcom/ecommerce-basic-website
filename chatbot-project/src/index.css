@@ -1,0 +1,15 @@
+   .body {
+            font-family: Arial;
+            margin-top: 0px;
+            margin-bottom: 0px;
+        }
+            .heading {
+            text-align: center;
+            color: blue;
+            margin-top: 400px;
+            margin-bottom: 20px;
+        }
+        .heading-image{
+             vertical-align: middle;
+    width: 60px;
+}
