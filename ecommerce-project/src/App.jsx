@@ -1,9 +1,9 @@
 import axios from 'axios'
-import { HomePage } from './pages/HomePage'
+import { HomePage } from './pages/home/HomePage'
 import { useState, useEffect } from 'react'  // ✅ keep this one
 import { Routes, Route } from 'react-router'
-import { CheckoutPage } from './pages/CheckoutPage'
-import { OrdersPage } from './pages/OrdersPage'
+import { CheckoutPage } from './pages/Checkout/CheckoutPage'
+import { OrdersPage } from './pages/orders/OrdersPage'
 import { Tracking } from './pages/Tracking'
 import './App.css'
 // ❌ delete this line --> import { useEffect } from 'react'
