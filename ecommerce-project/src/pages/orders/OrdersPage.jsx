@@ -5,8 +5,9 @@ import { Header } from '../../components/Header';
 import './orders.css';
 import dayjs from 'dayjs';
 
-export function OrdersPage({ cart }) {
+export function OrdersPage({ cart ,loadCart}) {
     const [orders, setOrders] = useState([]);
+   const [addedProductIds,setAddedProductIds]=useState([]);
 
     useEffect(() => {
         axios.get('/api/orders?expand=products')
@@ -14,6 +15,17 @@ export function OrdersPage({ cart }) {
                 setOrders(response.data);
             });
     }, []);
+     const buyAgain = async (productId) => {  // ✅ added missing function
+        await axios.post('/api/cart-items', {
+            productId,
+            quantity: 1
+        });
+        await loadCart();
+        setAddedProductIds([...addedProductIds, productId]);
+        setTimeout(() => {
+            setAddedProductIds((prev) => prev.filter((id) => id !== productId));
+        }, 2000);
+    };
 
     return (
         <>
@@ -64,9 +76,16 @@ export function OrdersPage({ cart }) {
                                                         <div className="product-quantity">
                                                             Quantity: {orderProduct.quantity}
                                                         </div>
+                                                         {addedProductIds.includes(orderProduct.product.id) && (
+                                                            <div className="added-to-cart-popup">
+                                                                ✓ Added to Cart!
+                                                            </div>
+                                                        )}
+
                                                         <button className="buy-again-button button-primary">
                                                             <img className="buy-again-icon" src="images/icons/buy-again.png" />
-                                                            <span className="buy-again-message">Add to Cart</span>
+                                                            <span className="buy-again-message"
+                                                                onClick={() => buyAgain(orderProduct.product.id)} >Add to Cart</span>
                                                         </button>
                                                     </div>
 
