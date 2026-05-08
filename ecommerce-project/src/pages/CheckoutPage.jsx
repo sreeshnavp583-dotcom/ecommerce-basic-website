@@ -1,4 +1,3 @@
-import axiosfrom from 'axios';
 import { useState, useEffect } from 'react';
 import './checkout.css';
 import './checkout-header.css';
@@ -8,13 +7,20 @@ import dayjs from 'dayjs';
 
 export function CheckoutPage({ cart }) {
     const [deliveryOptions, setDeliveryOptions] = useState([]);
+    const [paymentSummary, setPaymentSummary] = useState(null);
+
     useEffect(() => {
         axios.get('/api/delivery-options?expand=estimatedDeliveryTime')
             .then((response) => {
-                setDeliveryOptions(response.data)
+                setDeliveryOptions(response.data);
+            });
+        axios.get('/api/payment-summary')
+            .then((response) => {
+                setPaymentSummary(response.data);
+            });
 
-            })
-    }, [])
+    }, []);
+
     return (
         <>
             <title>Checkout</title>
@@ -29,7 +35,7 @@ export function CheckoutPage({ cart }) {
 
                     <div className="checkout-header-middle-section">
                         Checkout (<a className="return-to-home-link"
-                            href="/">3 items</a>)
+                            href="/">{cart.length} items</a>)
                     </div>
 
                     <div className="checkout-header-right-section">
@@ -43,15 +49,15 @@ export function CheckoutPage({ cart }) {
 
                 <div className="checkout-grid">
                     <div className="order-summary">
-                        {deliveryOptions.length>0 && cart.map((cartItem) => {
-                            const selectedDeliveryOption=deliveryOptions.find((deliveryOptions)=>{
-                                return deliveryOptions.id===cartItem.deliveryOptionsId;
+                        {deliveryOptions.length > 0 && cart.map((cartItem) => {
+                            const selectedDeliveryOption = deliveryOptions.find((option) => {
+                                return option.id === cartItem.deliveryOptionId;  // ✅ fixed variable name and typo
                             });
+
                             return (
                                 <div key={cartItem.productId} className="cart-item-container">
                                     <div className="delivery-date">
-                                        Delivery date: {dayjs(selectedDeliveryOption.estimatedDeliveryTimeMs).format('dddd,MMMM D')}
-                                        Tuesday, June 21
+                                        Delivery date: {dayjs(selectedDeliveryOption.estimatedDeliveryTimeMs).format('dddd, MMMM D')}  {/* ✅ removed hardcoded date */}
                                     </div>
 
                                     <div className="cart-item-details-grid">
@@ -67,7 +73,7 @@ export function CheckoutPage({ cart }) {
                                             </div>
                                             <div className="product-quantity">
                                                 <span>
-                                                    Quantity: <span className="quantity-label">{cartItem.quatity}</span>
+                                                    Quantity: <span className="quantity-label">{cartItem.quantity}</span>  {/* ✅ fixed typo */}
                                                 </span>
                                                 <span className="update-quantity-link link-primary">
                                                     Update
@@ -82,76 +88,91 @@ export function CheckoutPage({ cart }) {
                                             <div className="delivery-options-title">
                                                 Choose a delivery option:
                                             </div>
-                                            {deliveryOptions.map((deliveryOptions) => {
-                                                let priceString='Free Shipping';
-                                                if(deliveryOptions.priceCents>0){
-                                                    priceString='${formateMoney(deliveryOption.priceCents)}-Shipping';
+                                            {deliveryOptions.map((option) => {  // ✅ renamed to option
+                                                let priceString = 'FREE Shipping';
+                                                if (option.priceCents > 0) {
+                                                    priceString = `${formatMoney(option.priceCents)} - Shipping`;  // ✅ fixed template literal and typos
                                                 }
                                                 return (
-                                                    <div key={deliveryOptions.id}className="delivery-option">
-                                                        <input type="radio" 
-                                                        checked={"devileryoption.id===cartItem.devileryOptionId"}
+                                                    <div key={option.id} className="delivery-option">
+                                                        <input
+                                                            type="radio"
+                                                            checked={option.id === cartItem.deliveryOptionId}  // ✅ fixed from string to expression
+                                                            onChange={() => { }}  // ✅ added to fix warning
                                                             className="delivery-option-input"
-                                                            name={'delivery-option-${cartItem.productId}'} />
+                                                            name={`delivery-option-${cartItem.productId}`}  // ✅ fixed to template literal
+                                                        />
                                                         <div>
                                                             <div className="delivery-option-date">
-                                                                {dayjs(deliveryOptions.estimatedDeliveryTimeMs).formate('dddd,MMMM,D')}
-                                                              
+                                                                {dayjs(option.estimatedDeliveryTimeMs).format('dddd, MMMM D')}  {/* ✅ fixed formate typo */}
                                                             </div>
                                                             <div className="delivery-option-price">
-                                                              {priceString}
+                                                                {priceString}
                                                             </div>
                                                         </div>
                                                     </div>
-
                                                 );
                                             })}
-                                           
                                         </div>
                                     </div>
                                 </div>
                             );
                         })}
-
                     </div>
 
                     <div className="payment-summary">
                         <div className="payment-summary-title">
                             Payment Summary
                         </div>
-
-                        <div className="payment-summary-row">
-                            <div>Items (3):</div>
-                            <div className="payment-summary-money">$42.75</div>
+                         {paymentSummary&&(
+                            <>
+   <div className="payment-summary-row">
+                            <div>Items ({paymentSummary.totalItems}):</div>
+                            <div className="payment-summary-money">
+                                {formatMoney(paymentSummary.productCostCents)}
+                            </div>
                         </div>
 
                         <div className="payment-summary-row">
                             <div>Shipping &amp; handling:</div>
-                            <div className="payment-summary-money">$4.99</div>
+                            <div className="payment-summary-money">
+                                {formatMoney(paymentSummary.shippingCostCents)}
+
+
+                            </div>
                         </div>
 
                         <div className="payment-summary-row subtotal-row">
                             <div>Total before tax:</div>
-                            <div className="payment-summary-money">$47.74</div>
+                            <div className="payment-summary-money">
+                                {formatMoney(paymentSummary.totalCostBeforeTaxCents)}
+                            </div>
                         </div>
 
                         <div className="payment-summary-row">
                             <div>Estimated tax (10%):</div>
-                            <div className="payment-summary-money">$4.77</div>
+                            <div className="payment-summary-money">
+
+                                {formatMoney(paymentSummary.taxCents)}
+                            </div>
                         </div>
 
                         <div className="payment-summary-row total-row">
                             <div>Order total:</div>
-                            <div className="payment-summary-money">$52.51</div>
+                            <div className="payment-summary-money">
+                                {formatMoney(paymentSummary.totalCostCents)}
+                            </div>
                         </div>
 
                         <button className="place-order-button button-primary">
                             Place your order
                         </button>
+                        </>
+                         )}
+                     
                     </div>
                 </div>
             </div>
         </>
     );
-
 }
