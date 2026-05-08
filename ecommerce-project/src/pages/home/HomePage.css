@@ -70,7 +70,7 @@
   padding-bottom: 25px;
   padding-left: 25px;
   padding-right: 25px;
-
+  position: relative;
   border-right: 1px solid rgb(240, 240, 240);
   border-bottom: 1px solid rgb(240, 240, 240);
 
